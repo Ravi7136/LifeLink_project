@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Find blood &middot; LifeLink{% endblock %}
+
+{% block content %}
+  <h1>Find blood</h1>
+  <p class="sub">Search what blood banks have recorded, and see how long ago they recorded it.</p>
+
+  {% if not db_ok %}
+    <div class="card">
+      <strong>The database is not reachable.</strong>
+      <p class="sub" style="margin:8px 0 0">
+        Set <code>DATABASE_URL</code> in <code>.env</code> to your Supabase connection
+        string, then run <code>python manage.py migrate</code>.
+      </p>
+      <p class="err">{{ db_error }}</p>
+    </div>
+  {% else %}
+    <div class="card">
+      {# A GET form: results are a shareable URL and work with JavaScript off.
+         htmx upgrades it to a fragment swap when available. #}
+      <form method="get" action="{% url 'core:home' %}"
+            hx-get="{% url 'inventory:search_results' %}"
+            hx-target="#results"
+            hx-trigger="submit, change from:select">
+        <div class="filters">
+          {% include "partials/field.html" with field=form.blood_group %}
+          {% include "partials/field.html" with field=form.component %}
+          {% include "partials/field.html" with field=form.city %}
+        </div>
+        <label class="check">
+          {{ form.include_zero }} <span>{{ form.include_zero.label }}</span>
+        </label>
+        <button class="btn" type="submit">Search</button>
+      </form>
+    </div>
+
+    <div class="card" id="results">
+      {% include "partials/search_results.html" %}
+    </div>
+
+    <p class="note">
+      These are quantities each blood bank recorded at the time shown, not
+      confirmed availability. Always telephone the blood bank before travelling.
+    </p>
+
+    <p class="help" style="margin-top:18px">
+      <a href="{% url 'organizations:blood_bank_list' %}">Browse all blood banks</a> &middot;
+      <a href="{% url 'organizations:blood_bank_map' %}">See them on a map</a>
+    </p>
+  {% endif %}
+{% endblock %}

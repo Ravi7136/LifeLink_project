@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Administration &middot; LifeLink{% endblock %}
+
+{% block content %}
+  <h1>Administration</h1>
+  <p class="sub">Oversight of organizations and accounts.</p>
+
+  <div class="tiles" style="margin-bottom:18px">
+    <div class="tile"><div class="n">{{ user_count }}</div><div class="k">Accounts</div></div>
+    <div class="tile"><div class="n">{{ organizations|length }}</div><div class="k">Organizations</div></div>
+  </div>
+
+  <div class="card">
+    <h2 style="font-size:15px;margin:0 0 10px">Organizations</h2>
+    {% if organizations %}
+      <table>
+        <thead><tr><th>Name</th><th>City</th><th>Type</th><th>Verification</th></tr></thead>
+        <tbody>
+          {% for o in organizations %}
+            <tr>
+              <td>{{ o.name }}</td>
+              <td>{{ o.city }}</td>
+              <td>{{ o.get_org_type_display }}</td>
+              <td>{{ o.get_verification_status_display }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      <p class="empty">No organizations yet.</p>
+    {% endif %}
+    <p class="help" style="margin-top:14px">
+      For this POC organizations are seeded as verified; the review workflow is a
+      documented limitation. Full record editing is in
+      <a href="{% url 'admin:index' %}">Django admin</a>.
+    </p>
+  </div>
+{% endblock %}

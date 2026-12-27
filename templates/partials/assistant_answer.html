@@ -1,0 +1,83 @@
+{% comment %}
+The assistant's answer. Swapped in by htmx and valid standalone.
+
+Every path that reaches here has already been through the grounding checks in
+apps/assistant/services.py - do not add wording to this template that asserts
+availability, reservation or confirmation.
+{% endcomment %}
+{% if limit and not limit.allowed %}
+  <div class="card">
+    <strong>Too many questions at once.</strong>
+    <p class="help" style="margin:6px 0 0">
+      The assistant accepts {{ limit.limit }} questions a minute. Wait a moment,
+      or use the <a href="{% url 'core:home' %}">availability search</a>, which has
+      no limit.
+    </p>
+  </div>
+{% elif answer %}
+  <div class="card">
+    <p style="margin:0 0 4px">{{ answer.text }}</p>
+
+    {% for note in answer.notes %}
+      <p class="help" style="margin:10px 0 0">{{ note }}</p>
+    {% endfor %}
+
+    {% if answer.tier == "B" %}
+      {% if answer.private.requests %}
+        <div style="margin-top:16px">
+          {% include "partials/assistant_private.html" with private=answer.private %}
+        </div>
+      {% endif %}
+      <p class="help" style="margin-top:14px">
+        Your own records, rendered by the application. No language model was
+        involved, and nothing here left this machine.
+      </p>
+    {% endif %}
+
+    {% if answer.rows %}
+      <table style="margin-top:16px">
+        <thead>
+          <tr>
+            <th>Blood bank</th><th>City</th>
+            {% if answer.rows.0.blood_group %}
+              <th>Group</th><th>Component</th><th>Recorded</th><th>Last updated</th>
+            {% else %}
+              <th>Telephone</th>
+            {% endif %}
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in answer.rows %}
+            <tr>
+              <td>{{ row.blood_bank }}</td>
+              <td>{{ row.city }}</td>
+              {% if row.blood_group %}
+                <td><span class="group">{{ row.blood_group }}</span></td>
+                <td>{{ row.component }}</td>
+                <td>{{ row.recorded_units }} units</td>
+                <td>
+                  <span class="age">{{ row.last_updated_at }}</span>
+                  {% if row.is_stale %}<span class="stale">stale</span>{% endif %}
+                </td>
+              {% else %}
+                <td>{{ row.telephone|default:"-" }}</td>
+              {% endif %}
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% endif %}
+
+    {% if answer.tier == "A" %}
+      <p class="help" style="margin-top:14px">
+        {% if answer.used_model %}
+          Phrased by a language model from the records shown above, which are
+          public. No personal or request data was sent to it.
+        {% else %}
+          Read directly from the database; no language model was involved in this
+          answer.
+        {% endif %}
+      </p>
+    {% endif %}
+  </div>
+{% endif %}

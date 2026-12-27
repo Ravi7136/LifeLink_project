@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Donor dashboard &middot; LifeLink{% endblock %}
+
+{% block content %}
+  <h1>Your dashboard</h1>
+  <p class="sub">Signed in as a donor.</p>
+
+  <div class="card">
+    <h2 style="font-size:15px;margin:0 0 10px">Your requests</h2>
+    {% if my_requests %}
+      <table>
+        <thead><tr><th>Reference</th><th>Group</th><th>Component</th><th>Status</th><th>Raised</th></tr></thead>
+        <tbody>
+          {% for r in my_requests %}
+            <tr>
+              <td><a href="{% url 'requests:detail' r.reference %}">{{ r.reference }}</a></td>
+              <td><span class="group">{{ r.blood_group.code }}</span></td>
+              <td>{{ r.component.name }}</td>
+              <td>{{ r.get_status_display }}</td>
+              <td class="age">{{ r.created_at|timesince }} ago</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      <p class="note" style="margin-top:14px">
+        A submitted request is a request, not a reserved unit. Nothing here means
+        blood has been set aside for you.
+      </p>
+      <p class="help" style="margin-top:12px">
+        <a href="{% url 'requests:list' %}">See all your requests</a>
+      </p>
+    {% else %}
+      <p class="empty">
+        You have not raised any requests yet.
+        <a href="{% url 'requests:create' %}">Raise one</a>.
+      </p>
+    {% endif %}
+  </div>
+
+  <div class="card">
+    <h2 style="font-size:15px;margin:0 0 6px">Find blood</h2>
+    <p class="help" style="margin:0">
+      <a href="{% url 'core:home' %}">Browse recorded availability</a> across blood
+      banks, or <a href="{% url 'requests:create' %}">raise a request</a>.
+    </p>
+  </div>
+{% endblock %}

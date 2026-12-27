@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+{% block title %}{{ r.reference }} &middot; LifeLink{% endblock %}
+
+{% block content %}
+  <h1>{{ r.reference }}</h1>
+  <p class="sub">
+    <span class="status s-{{ r.status }}">{{ r.get_status_display }}</span>
+    &middot; raised {{ r.created_at|timesince }} ago
+  </p>
+
+  {% comment %}
+    AD-11: this page describes a request, never an allocation. Do not add
+    wording here that implies units are held or reserved for this requester.
+  {% endcomment %}
+  <p class="note">
+    {% if r.status == "fulfilled" %}
+      This request was marked fulfilled by the blood bank. Confirm collection
+      arrangements with them directly.
+    {% else %}
+      This is a request, not a reservation. No units are being held against it.
+    {% endif %}
+  </p>
+
+  <div class="card">
+    <ul class="meta">
+      <li><span>Blood group</span> <span class="group">{{ r.blood_group.code }}</span></li>
+      <li><span>Component</span> {{ r.component.name }}</li>
+      <li><span>Units needed</span> {{ r.requested_quantity }}</li>
+      <li><span>Location</span> {{ r.location }}</li>
+      <li><span>Needed by</span> {{ r.required_by|default:"Not specified" }}</li>
+      {# AD-16: who asked and who was asked are two separate records. #}
+      <li><span>Raised by</span>
+        {{ r.requester_user.full_name }}
+        {% if r.requester_organization %}
+          &middot; {{ r.requester_organization.name }}
+        {% else %}
+          <span class="age">(individual)</span>
+        {% endif %}
+      </li>
+      <li><span>Asked of</span>
+        {% if r.fulfilling_organization %}
+          <a href="{% url 'organizations:blood_bank_detail' r.fulfilling_organization.pk %}">
+            {{ r.fulfilling_organization.name }}</a>
+        {% else %}
+          <span class="age">Not routed to a blood bank yet</span>
+        {% endif %}
+      </li>
+      {% if r.notes %}<li><span>Notes</span> {{ r.notes }}</li>{% endif %}
+    </ul>
+  </div>
+
+  <div class="card">
+    <h2 style="font-size:15px;margin:0 0 10px">History</h2>
+    <ol class="timeline">
+      {% for h in history %}
+        <li>
+          <div>
+            <strong>{{ h.get_new_status_display }}</strong>
+            {% if h.previous_status %}
+              <span class="age">from {{ h.get_previous_status_display }}</span>
+            {% endif %}
+          </div>
+          <div class="age">
+            {{ h.changed_at }} &middot;
+            {{ h.changed_by.full_name|default:"system" }}
+            {% if h.remarks %}&middot; {{ h.remarks }}{% endif %}
+          </div>
+        </li>
+      {% endfor %}
+    </ol>
+  </div>
+
+  {% if staff_actions %}
+    <div class="card">
+      <h2 style="font-size:15px;margin:0 0 4px">Answer this request</h2>
+      <p class="help" style="margin:0 0 8px">
+        You are answering for {{ r.fulfilling_organization.name }}. Only the moves
+        allowed from <em>{{ r.get_status_display|lower }}</em> are offered.
+      </p>
+      {% for a in staff_actions %}
+        <form method="post" action="{% url 'requests:act' r.reference a.action %}"
+              style="margin-bottom:10px">
+          {% csrf_token %}
+          <label for="remarks-{{ a.action }}">Remarks for "{{ a.label }}"</label>
+          <textarea name="remarks" id="remarks-{{ a.action }}" rows="2"></textarea>
+          <button class="btn" type="submit" style="margin-top:10px">{{ a.label }}</button>
+        </form>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  {% if can_cancel %}
+    <div class="card">
+      <h2 style="font-size:15px;margin:0 0 4px">Withdraw this request</h2>
+      <p class="help" style="margin:0 0 8px">
+        Only you can withdraw it. The history keeps a record either way.
+      </p>
+      <form method="post" action="{% url 'requests:cancel' r.reference %}">
+        {% csrf_token %}
+        {% include "partials/field.html" with field=form.remarks %}
+        <button class="btn" type="submit">Withdraw request</button>
+      </form>
+    </div>
+  {% endif %}
+
+  <p class="help" style="margin-top:18px">
+    <a href="{% url 'requests:list' %}">All requests</a>
+  </p>
+{% endblock %}

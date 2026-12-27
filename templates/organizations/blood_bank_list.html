@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Blood banks &middot; LifeLink{% endblock %}
+
+{% block content %}
+  <h1>Blood banks</h1>
+  <p class="sub">
+    Verified blood banks on the network &middot;
+    <a href="{% url 'organizations:blood_bank_map' %}">view on a map</a>
+  </p>
+
+  <div class="card">
+    <form method="get" class="narrow">
+      <label for="city">City</label>
+      <input type="text" name="city" id="city" value="{{ city }}" placeholder="Hyderabad">
+      <button class="btn" type="submit">Filter</button>
+    </form>
+  </div>
+
+  <div class="card">
+    <table>
+      <thead><tr><th>Blood bank</th><th>City</th><th>Contact</th><th>Recorded rows</th></tr></thead>
+      <tbody>
+        {% for b in banks %}
+          <tr>
+            <td><a href="{% url 'organizations:blood_bank_detail' b.pk %}">{{ b.name }}</a></td>
+            <td>{{ b.city }}</td>
+            <td>{{ b.contact_number|default:"-" }}</td>
+            <td>{{ b.inventory.count }}</td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="4" class="empty">No verified blood banks{% if city %} in {{ city }}{% endif %}.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% endblock %}

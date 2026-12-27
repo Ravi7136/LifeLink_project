@@ -1,0 +1,35 @@
+{% comment %}
+One editable inventory row. htmx posts the inline form and swaps this fragment
+back in, so the age and the stale badge refresh with the quantity (AD-11) -
+never update a quantity on screen without re-rendering its timestamp.
+{% endcomment %}
+<tr id="row-{{ r.pk }}">
+  <td>{{ r.component.name }}</td>
+  <td><span class="group">{{ r.blood_group.code }}</span></td>
+  <td>
+    <form class="qty-form"
+          hx-post="{% url 'inventory:update_row' organization.pk r.pk %}"
+          hx-target="#row-{{ r.pk }}"
+          hx-swap="outerHTML">
+      {% csrf_token %}
+      {{ form.recorded_quantity }}
+      <button class="mini" type="submit">Save</button>
+      {% for e in form.recorded_quantity.errors %}
+        <span class="field-err">{{ e }}</span>
+      {% endfor %}
+    </form>
+  </td>
+  <td>
+    <span class="age">{{ r.last_updated_at|timesince }} ago</span>
+    {% if r.is_stale %}<span class="stale">stale</span>{% endif %}
+  </td>
+  <td>{{ r.updated_by.full_name|default:"-" }}</td>
+  <td>
+    <form method="post"
+          action="{% url 'inventory:remove_row' organization.pk r.pk %}"
+          onsubmit="return confirm('Remove this row entirely?')">
+      {% csrf_token %}
+      <button class="mini danger" type="submit">Remove</button>
+    </form>
+  </td>
+</tr>

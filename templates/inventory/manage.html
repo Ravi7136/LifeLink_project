@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}Inventory &middot; {{ organization.name }}{% endblock %}
+
+{% block content %}
+  <h1>Inventory</h1>
+  <p class="sub">{{ organization.name }} &middot; {{ organization.city }}</p>
+
+  <p class="note">
+    Saving a row moves its timestamp, even if the number has not changed. That is
+    how you tell visitors the figure is still accurate and clear the
+    <span class="stale">stale</span> badge.
+  </p>
+
+  <div class="card">
+    <h2 style="font-size:15px;margin:0 0 10px">Recorded stock</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Component</th><th>Group</th><th>Units</th>
+          <th>Last updated</th><th>By</th><th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in rows %}
+          {% include "partials/inventory_row.html" with r=row.r form=row.form %}
+        {% empty %}
+          <tr><td colspan="6" class="empty">
+            Nothing recorded yet. Add your first row below.
+          </td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <h2 style="font-size:15px;margin:0 0 4px">Add or replace a row</h2>
+    <p class="help" style="margin:0 0 8px">
+      Recording a group and component you already hold replaces that figure.
+    </p>
+    <form method="post" action="{% url 'inventory:add_row' organization.pk %}">
+      {% csrf_token %}
+      <div class="filters">
+        {% include "partials/field.html" with field=add_form.blood_group %}
+        {% include "partials/field.html" with field=add_form.component %}
+        {% include "partials/field.html" with field=add_form.recorded_quantity %}
+      </div>
+      <button class="btn" type="submit">Record</button>
+    </form>
+  </div>
+
+  <p class="help" style="margin-top:18px">
+    <a href="{% url 'accounts:blood_bank_dashboard' %}">Back to dashboard</a> &middot;
+    <a href="{% url 'organizations:blood_bank_detail' organization.pk %}">View public page</a>
+  </p>
+{% endblock %}

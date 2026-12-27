@@ -1,0 +1,42 @@
+{% comment %}
+Tier B rendering (AD-5).
+
+These are the asker's own request records. They were read from the database and
+are being written into HTML here by Django - they have not been sent to a model
+provider, and there is no path in this project by which they could be: there is
+no serialised form of a Tier B row anywhere in the codebase.
+
+AD-11 applies as everywhere else: a status is reported, never an allocation.
+{% endcomment %}
+<table>
+  <thead>
+    <tr>
+      <th>Reference</th><th>Group</th><th>Component</th>
+      <th>Units</th><th>Asked of</th><th>Status</th><th>Last change</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for r in private.requests %}
+      <tr>
+        <td><a href="{% url 'requests:detail' r.reference %}">{{ r.reference }}</a></td>
+        <td><span class="group">{{ r.blood_group.code }}</span></td>
+        <td>{{ r.component.name }}</td>
+        <td>{{ r.requested_quantity }}</td>
+        <td>
+          {% if r.fulfilling_organization %}
+            {{ r.fulfilling_organization.name }}
+          {% else %}
+            <span class="age">Not routed yet</span>
+          {% endif %}
+        </td>
+        <td><span class="status s-{{ r.status }}">{{ r.get_status_display }}</span></td>
+        <td class="age">{{ r.updated_at|timesince }} ago</td>
+      </tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+<p class="note" style="margin-top:14px">
+  A status is not an allocation. Until a blood bank marks a request fulfilled,
+  no units are being held against it.
+</p>

@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Register &middot; LifeLink{% endblock %}
+
+{% block content %}
+  <h1>Create an account</h1>
+  <p class="sub">Donors need nothing but an email. Staff also pick the organization they work for.</p>
+
+  <div class="card narrow">
+    <form method="post">
+      {% csrf_token %}
+      {% for e in form.non_field_errors %}<div class="field-err">{{ e }}</div>{% endfor %}
+      {% include "partials/field.html" with field=form.full_name %}
+      {% include "partials/field.html" with field=form.email %}
+      {% include "partials/field.html" with field=form.contact_number %}
+      {% include "partials/field.html" with field=form.role %}
+      {% include "partials/field.html" with field=form.organization %}
+      {% include "partials/field.html" with field=form.password1 %}
+      {% include "partials/field.html" with field=form.password2 %}
+      <button class="btn" type="submit">Create account</button>
+    </form>
+    <p class="help" style="margin-top:16px">
+      Administrator accounts are not self-registered - they are created by the
+      project owner from the command line.
+    </p>
+  </div>
+{% endblock %}

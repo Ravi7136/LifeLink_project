@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}Incoming requests &middot; {{ organization.name }}{% endblock %}
+
+{% block content %}
+  <h1>Incoming requests</h1>
+  <p class="sub">{{ organization.name }} &middot; {{ organization.city }}</p>
+
+  <div class="card">
+    <h2 style="font-size:15px;margin:0 0 10px">Needing an answer</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Reference</th><th>Group</th><th>Component</th><th>Units</th>
+          <th>Where</th><th>Needed by</th><th>Status</th><th>Waiting</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in open_requests %}
+          <tr>
+            <td><a href="{% url 'requests:detail' r.reference %}">{{ r.reference }}</a></td>
+            <td><span class="group">{{ r.blood_group.code }}</span></td>
+            <td>{{ r.component.name }}</td>
+            <td>{{ r.requested_quantity }}</td>
+            <td>{{ r.location }}</td>
+            <td>{{ r.required_by|default:"-" }}</td>
+            <td><span class="status s-{{ r.status }}">{{ r.get_status_display }}</span></td>
+            <td class="age">{{ r.created_at|timesince }}</td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="8" class="empty">Nothing waiting on you.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    <p class="note" style="margin-top:14px">
+      Answering a request records who answered and when. Acknowledging is not a
+      promise of units - it tells the requester you have seen it and are working
+      on it.
+    </p>
+  </div>
+
+  {% if closed_requests %}
+    <div class="card">
+      <h2 style="font-size:15px;margin:0 0 10px">Recently closed</h2>
+      <table>
+        <thead>
+          <tr><th>Reference</th><th>Group</th><th>Units</th><th>Status</th><th>Updated</th></tr>
+        </thead>
+        <tbody>
+          {% for r in closed_requests %}
+            <tr>
+              <td><a href="{% url 'requests:detail' r.reference %}">{{ r.reference }}</a></td>
+              <td><span class="group">{{ r.blood_group.code }}</span></td>
+              <td>{{ r.requested_quantity }}</td>
+              <td><span class="status s-{{ r.status }}">{{ r.get_status_display }}</span></td>
+              <td class="age">{{ r.updated_at|timesince }} ago</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% endif %}
+
+  <p class="help" style="margin-top:18px">
+    <a href="{% url 'accounts:blood_bank_dashboard' %}">Back to dashboard</a> &middot;
+    <a href="{% url 'inventory:manage' organization.pk %}">Manage inventory</a>
+  </p>
+{% endblock %}

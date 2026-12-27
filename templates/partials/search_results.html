@@ -1,0 +1,46 @@
+{% comment %}
+AD-14: this is a fragment, swapped into #results by htmx and valid on its own
+for visitors without JavaScript. AD-11: every row shows its age next to its
+quantity - do not render recorded_quantity anywhere without last_updated_at.
+{% endcomment %}
+<table>
+  <thead>
+    <tr>
+      <th>Blood bank</th>
+      <th>City</th>
+      <th>Group</th>
+      <th>Component</th>
+      <th>Recorded</th>
+      <th>Last updated</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for r in records %}
+      <tr>
+        <td>
+          <a href="{% url 'organizations:blood_bank_detail' r.organization.pk %}">
+            {{ r.organization.name }}
+          </a>
+        </td>
+        <td>{{ r.organization.city }}</td>
+        <td><span class="group">{{ r.blood_group.code }}</span></td>
+        <td>{{ r.component.name }}</td>
+        <td>{{ r.recorded_quantity }} {{ r.get_unit_display|lower }}</td>
+        <td>
+          <span class="age">{{ r.last_updated_at|timesince }} ago</span>
+          {% if r.is_stale %}<span class="stale">stale</span>{% endif %}
+        </td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="6" class="empty">
+        {% if searched %}
+          No blood bank has recorded stock matching that search. Try a wider
+          search, or contact blood banks directly - a blank result means nothing
+          was <em>recorded</em>, not that nothing is available.
+        {% else %}
+          No inventory recorded yet. Run <code>python manage.py seed_demo</code>.
+        {% endif %}
+      </td></tr>
+    {% endfor %}
+  </tbody>
+</table>

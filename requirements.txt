@@ -1,0 +1,8 @@
+# LifeLink runtime dependencies.
+# Pinned to the minor versions this project was built and tested against.
+
+Django==5.2.*              # 5.2 LTS, supported to April 2028
+psycopg[binary]==3.3.*     # PostgreSQL driver, for Supabase
+dj-database-url==3.*       # parses DATABASE_URL
+python-dotenv==1.*         # reads .env (AD-15: secrets from the environment only)
+openai==3.*                # generic OpenAI-compatible client (AD-9)

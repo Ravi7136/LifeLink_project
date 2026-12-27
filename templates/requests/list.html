@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Requests &middot; LifeLink{% endblock %}
+
+{% block content %}
+  <h1>Requests</h1>
+  <p class="sub">Requests you raised, and any your organization is party to.</p>
+
+  <div class="card">
+    <table>
+      <thead>
+        <tr>
+          <th>Reference</th><th>Group</th><th>Component</th>
+          <th>Units</th><th>Status</th><th>Raised</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in requests %}
+          <tr>
+            <td><a href="{% url 'requests:detail' r.reference %}">{{ r.reference }}</a></td>
+            <td><span class="group">{{ r.blood_group.code }}</span></td>
+            <td>{{ r.component.name }}</td>
+            <td>{{ r.requested_quantity }}</td>
+            <td><span class="status s-{{ r.status }}">{{ r.get_status_display }}</span></td>
+            <td class="age">{{ r.created_at|timesince }} ago</td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="6" class="empty">No requests yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <p class="help" style="margin-top:18px">
+    <a href="{% url 'requests:create' %}">Raise a new request</a>
+  </p>
+{% endblock %}

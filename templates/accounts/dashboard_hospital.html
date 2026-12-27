@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block title %}Hospital dashboard &middot; LifeLink{% endblock %}
+
+{% block content %}
+  <h1>Hospital dashboard</h1>
+  <p class="sub">Raise and track blood requests for your patients.</p>
+
+  <div class="tiles" style="margin-bottom:18px">
+    <div class="tile">
+      <div class="n">{{ open_count }}</div>
+      <div class="k">Requests still open</div>
+    </div>
+    <div class="tile">
+      <div class="n">{{ total_count }}</div>
+      <div class="k">Requests in total</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2 style="font-size:15px;margin:0 0 10px">Open requests</h2>
+    <table>
+      <thead>
+        <tr><th>Reference</th><th>Group</th><th>Units</th><th>Asked of</th><th>Status</th><th>Raised</th></tr>
+      </thead>
+      <tbody>
+        {% for r in open_requests %}
+          <tr>
+            <td><a href="{% url 'requests:detail' r.reference %}">{{ r.reference }}</a></td>
+            <td><span class="group">{{ r.blood_group.code }}</span></td>
+            <td>{{ r.requested_quantity }}</td>
+            <td>
+              {% if r.fulfilling_organization %}
+                {{ r.fulfilling_organization.name }}
+              {% else %}
+                <span class="age">Not routed</span>
+              {% endif %}
+            </td>
+            <td><span class="status s-{{ r.status }}">{{ r.get_status_display }}</span></td>
+            <td class="age">{{ r.created_at|timesince }} ago</td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="6" class="empty">
+            No open requests. <a href="{% url 'requests:create' %}">Raise one</a>.
+          </td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    <p class="note" style="margin-top:14px">
+      An acknowledged request is not an allocation. Until a blood bank marks it
+      fulfilled, nothing is being held for your patient.
+    </p>
+  </div>
+
+  <div class="card">
+    <h2 style="font-size:15px;margin:0 0 10px">Your hospitals</h2>
+    {% if organizations %}
+      <table>
+        <thead><tr><th>Hospital</th><th>City</th><th>Verification</th></tr></thead>
+        <tbody>
+          {% for o in organizations %}
+            <tr>
+              <td>{{ o.name }}</td>
+              <td>{{ o.city }}</td>
+              <td>{{ o.get_verification_status_display }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      <p class="empty">
+        You are not an active member of any hospital, so there is nothing to act on.
+      </p>
+    {% endif %}
+  </div>
+
+  <p class="help" style="margin-top:18px">
+    <a href="{% url 'requests:create' %}">Raise a request</a> &middot;
+    <a href="{% url 'requests:list' %}">All your requests</a> &middot;
+    <a href="{% url 'core:home' %}">Find blood</a>
+  </p>
+{% endblock %}

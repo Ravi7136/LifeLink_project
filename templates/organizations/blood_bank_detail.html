@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}{{ bank.name }} &middot; LifeLink{% endblock %}
+
+{% block content %}
+  <h1>{{ bank.name }}</h1>
+  <p class="sub">
+    {{ bank.city }}
+    {% if bank.verification_status == "verified" %}<span class="pill">Verified</span>{% endif %}
+  </p>
+
+  <div class="card">
+    <ul class="meta">
+      <li><span>Address</span> {{ bank.address|default:"Not recorded" }}</li>
+      <li><span>City</span> {{ bank.city }}</li>
+      <li><span>Telephone</span> {{ bank.contact_number|default:"Not recorded" }}</li>
+      {% if bank.is_mappable %}
+        <li><span>Coordinates</span> {{ bank.latitude }}, {{ bank.longitude }}</li>
+      {% endif %}
+    </ul>
+  </div>
+
+  <div class="card">
+    <h2 style="font-size:15px;margin:0 0 10px">Recorded stock</h2>
+    <table>
+      <thead>
+        <tr><th>Component</th><th>Group</th><th>Recorded</th><th>Last updated</th></tr>
+      </thead>
+      <tbody>
+        {% for r in records %}
+          <tr>
+            <td>{{ r.component.name }}</td>
+            <td><span class="group">{{ r.blood_group.code }}</span></td>
+            <td {% if not r.recorded_quantity %}class="zero"{% endif %}>
+              {{ r.recorded_quantity }} {{ r.get_unit_display|lower }}
+            </td>
+            <td>
+              <span class="age">{{ r.last_updated_at|timesince }} ago</span>
+              {% if r.is_stale %}<span class="stale">stale</span>{% endif %}
+            </td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="4" class="empty">This blood bank has not recorded any stock yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <p class="note">
+    Figures above are this blood bank's own records, timestamped as shown. They
+    are not a reservation and not a confirmation. Telephone
+    {% if bank.contact_number %}{{ bank.contact_number }}{% else %}the blood bank{% endif %}
+    to confirm before travelling.
+  </p>
+
+  <p class="help" style="margin-top:18px">
+    <a href="{% url 'requests:create' %}?blood_bank={{ bank.pk }}">Raise a request with this blood bank</a>
+    &middot; <a href="{% url 'core:home' %}">Back to search</a>
+  </p>
+{% endblock %}

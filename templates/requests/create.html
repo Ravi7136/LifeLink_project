@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Raise a request &middot; LifeLink{% endblock %}
+
+{% block content %}
+  <h1>Raise a blood request</h1>
+  <p class="sub">Tell a blood bank what is needed and where.</p>
+
+  <p class="note">
+    Raising a request does not reserve blood. A blood bank has to see it, answer
+    it and confirm it. If the need is urgent, telephone as well.
+  </p>
+
+  <div class="card narrow">
+    <form method="post">
+      {% csrf_token %}
+      {% for e in form.non_field_errors %}<div class="field-err">{{ e }}</div>{% endfor %}
+      <div class="filters">
+        {% include "partials/field.html" with field=form.blood_group %}
+        {% include "partials/field.html" with field=form.component %}
+      </div>
+      {% include "partials/field.html" with field=form.requested_quantity %}
+      {% include "partials/field.html" with field=form.location %}
+      {% include "partials/field.html" with field=form.required_by %}
+      {% if form.requester_organization %}
+        {% include "partials/field.html" with field=form.requester_organization %}
+      {% endif %}
+      {% include "partials/field.html" with field=form.fulfilling_organization %}
+      {% include "partials/field.html" with field=form.notes %}
+      <button class="btn" type="submit">Raise request</button>
+    </form>
+  </div>
+{% endblock %}

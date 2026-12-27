@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Ask the assistant &middot; LifeLink{% endblock %}
+
+{% block content %}
+  <h1>Ask the assistant</h1>
+  <p class="sub">Questions about recorded availability and blood bank locations.</p>
+
+  <div class="card">
+    <form method="post"
+          hx-post="{% url 'assistant:ask' %}"
+          hx-target="#answer"
+          hx-indicator="#thinking">
+      {% csrf_token %}
+      {% include "partials/field.html" with field=form.question %}
+      <button class="btn" type="submit">Ask</button>
+      <span id="thinking" class="htmx-indicator help">Thinking&hellip;</span>
+    </form>
+
+    <p class="help" style="margin-top:14px">
+      Try:
+      {% for example in examples %}
+        <a href="#" onclick="document.getElementById('{{ form.question.id_for_label }}').value=this.textContent;return false;">{{ example }}</a>{% if not forloop.last %} &middot; {% endif %}
+      {% endfor %}
+    </p>
+    {% if user.is_authenticated %}
+      <p class="help" style="margin-top:6px">
+        Or about your own records:
+        <a href="#" onclick="document.getElementById('{{ form.question.id_for_label }}').value=this.textContent;return false;">What is the status of my requests?</a>
+      </p>
+    {% endif %}
+  </div>
+
+  <div id="answer">
+    {% include "partials/assistant_answer.html" %}
+  </div>
+
+  <p class="note">
+    Two kinds of question are handled two different ways. Questions about
+    availability and blood banks use records already public on this site, and a
+    language model phrases the answer from them. Questions about your own
+    requests are detected before any model is contacted, answered from the
+    database, and rendered by the application - the model never sees them, and
+    neither does the provider.
+  </p>
+{% endblock %}

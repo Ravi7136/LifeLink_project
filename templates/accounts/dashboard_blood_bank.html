@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}Blood bank dashboard &middot; LifeLink{% endblock %}
+
+{% block content %}
+  <h1>Blood bank dashboard</h1>
+  <p class="sub">Keep your recorded inventory current and answer incoming requests.</p>
+
+  <div class="tiles" style="margin-bottom:18px">
+    <div class="tile">
+      <div class="n">{{ open_count }}</div>
+      <div class="k">Requests awaiting you</div>
+    </div>
+    <div class="tile">
+      <div class="n">{{ stale_count }}</div>
+      <div class="k">Inventory rows gone stale</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2 style="font-size:15px;margin:0 0 10px">Needing an answer</h2>
+    <table>
+      <thead>
+        <tr><th>Reference</th><th>Group</th><th>Units</th><th>Where</th><th>Status</th><th>Waiting</th></tr>
+      </thead>
+      <tbody>
+        {% for r in open_requests %}
+          <tr>
+            <td><a href="{% url 'requests:detail' r.reference %}">{{ r.reference }}</a></td>
+            <td><span class="group">{{ r.blood_group.code }}</span></td>
+            <td>{{ r.requested_quantity }}</td>
+            <td>{{ r.location }}</td>
+            <td><span class="status s-{{ r.status }}">{{ r.get_status_display }}</span></td>
+            <td class="age">{{ r.created_at|timesince }}</td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="6" class="empty">Nothing waiting on you.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <h2 style="font-size:15px;margin:0 0 10px">Your blood banks</h2>
+    {% if organizations %}
+      <table>
+        <thead>
+          <tr><th>Blood bank</th><th>City</th><th>Inventory rows</th><th></th></tr>
+        </thead>
+        <tbody>
+          {% for o in organizations %}
+            <tr>
+              <td>{{ o.name }}</td>
+              <td>{{ o.city }}</td>
+              <td>{{ o.inventory.count }}</td>
+              <td>
+                <a href="{% url 'inventory:manage' o.pk %}">Inventory</a> &middot;
+                <a href="{% url 'requests:incoming' o.pk %}">Requests</a>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      <p class="note" style="margin-top:14px">
+        Every quantity you record is shown to the public with its age. Updating it
+        often is the single most useful thing you can do here.
+      </p>
+    {% else %}
+      <p class="empty">
+        You are not an active member of any blood bank, so there is no inventory to manage.
+      </p>
+    {% endif %}
+  </div>
+{% endblock %}
